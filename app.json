@@ -16,10 +16,22 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": ["POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM"]
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-notifications",
+  [
+    "expo-image-picker",
+    {
+      "photosPermission": "Allow access to your photos to read your timetable.",
+      "cameraPermission": "Allow camera access to photograph your timetable."
     }
+  ]
+    ]
   }
 }
