@@ -13,6 +13,7 @@ export const supabase = createClient(
   process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!,
   { auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true } },
 );
+console.log("SUPABASE ENV:", process.env.EXPO_PUBLIC_SUPABASE_URL, process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.slice(0, 15));
 
 export type ClassItem = {
   day: string;
@@ -94,10 +95,14 @@ Notifications.setNotificationHandler({
 
 export async function ensureNotificationPermission() {
   if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("classes", {
-      name: "Class reminders",
-      importance: Notifications.AndroidImportance.HIGH,
-    });
+    try {
+      await Notifications.setNotificationChannelAsync("classes", {
+        name: "Class reminders",
+        importance: Notifications.AndroidImportance.HIGH,
+      });
+    } catch (e) {
+      console.warn("setNotificationChannelAsync failed (expected in Expo Go):", e);
+    }
   }
   const { status } = await Notifications.getPermissionsAsync();
   if (status === "granted") return true;
