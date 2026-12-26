@@ -90,7 +90,7 @@ export default function HomeScreen({
         contentContainerStyle={{ paddingHorizontal: 16 }}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
         ListEmptyComponent={
-          loaded ? <Text style={{ color: "#666", marginTop: 24 }}>No classes this day.</Text> : null
+          loaded ? <Text style={{ color: "#666", marginTop: 24 }}>No classes this day.</Text> : undefined
         }
         renderItem={({ item }) => {
           const isNext = item === nextClass;

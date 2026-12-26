@@ -12,27 +12,36 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../lib/routine";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function AuthScreen() {
   const [mode, setMode] = useState<"login" | "signup">("login");
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [signupEmail, setSignupEmail] = useState("");
+  const [signupPassword, setSignupPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  function switchMode(next: "login" | "signup") {
+  const email = mode === "login" ? loginEmail : signupEmail;
+  const setEmail = mode === "login" ? setLoginEmail : setSignupEmail;
+  const password = mode === "login" ? loginPassword : signupPassword;
+  const setPassword = mode === "login" ? setLoginPassword : setSignupPassword;
+
+  function switchMode(next: "login" | "signup", copySignupEmail = false) {
+    if (copySignupEmail && next === "login" && signupEmail.trim()) {
+      setLoginEmail(signupEmail.trim());
+    }
     setMode(next);
-    setFullName("");
-    setEmail("");
-    setPassword("");
-    setConfirmPassword("");
     setShowPassword(false);
+    setShowConfirmPassword(false);
     setErrorMsg(null);
   }
 
@@ -86,7 +95,7 @@ export default function AuthScreen() {
         }
         if (!data.session) {
           Alert.alert("Check your email", "Confirm your email address, then log in.");
-          switchMode("login");
+          switchMode("login", true);
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -160,7 +169,9 @@ export default function AuthScreen() {
 
         {mode === "signup" && (
           <>
-            <Text style={styles.label}>Full Name</Text>
+            <Text style={styles.label}>
+              Full Name <Text style={styles.req}>*</Text>
+            </Text>
             <TextInput
               style={styles.input}
               placeholder="Alex Johnson"
@@ -171,7 +182,9 @@ export default function AuthScreen() {
           </>
         )}
 
-        <Text style={styles.label}>Email</Text>
+        <Text style={styles.label}>
+          Email <Text style={styles.req}>*</Text>
+        </Text>
         <TextInput
           style={styles.input}
           placeholder="you@example.com"
@@ -182,32 +195,52 @@ export default function AuthScreen() {
           onChangeText={setEmail}
         />
 
-        <View style={styles.labelRow}>
-          <Text style={styles.label}>Password</Text>
-          <Pressable onPress={() => setShowPassword((v) => !v)}>
-            <Text style={styles.linkText}>{showPassword ? "Hide" : "Show"}</Text>
+        <Text style={styles.label}>
+          Password <Text style={styles.req}>*</Text>
+        </Text>
+        <View style={styles.passwordRow}>
+          <TextInput
+            style={styles.passwordInput}
+            placeholder="At least 6 characters"
+            placeholderTextColor="#94a3b8"
+            secureTextEntry={!showPassword}
+            value={password}
+            onChangeText={setPassword}
+          />
+          <Pressable onPress={() => setShowPassword((v) => !v)} style={styles.eyeBtn}>
+            <Ionicons
+              name={showPassword ? "eye-off-outline" : "eye-outline"}
+              size={18}
+              color="#64748b"
+            />
           </Pressable>
         </View>
-        <TextInput
-          style={styles.input}
-          placeholder="At least 6 characters"
-          placeholderTextColor="#94a3b8"
-          secureTextEntry={!showPassword}
-          value={password}
-          onChangeText={setPassword}
-        />
 
         {mode === "signup" && (
           <>
-            <Text style={styles.label}>Confirm Password</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Re-enter password"
-              placeholderTextColor="#94a3b8"
-              secureTextEntry={!showPassword}
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-            />
+            <Text style={styles.label}>
+              Confirm Password <Text style={styles.req}>*</Text>
+            </Text>
+            <View style={styles.passwordRow}>
+              <TextInput
+                style={styles.passwordInput}
+                placeholder="Re-enter password"
+                placeholderTextColor="#94a3b8"
+                secureTextEntry={!showConfirmPassword}
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+              />
+              <Pressable
+                onPress={() => setShowConfirmPassword((v) => !v)}
+                style={styles.eyeBtn}
+              >
+                <Ionicons
+                  name={showConfirmPassword ? "eye-off-outline" : "eye-outline"}
+                  size={18}
+                  color="#64748b"
+                />
+              </Pressable>
+            </View>
           </>
         )}
 
@@ -285,6 +318,7 @@ const styles = StyleSheet.create({
   toggleText: { fontSize: 13, fontWeight: "700", color: "#64748b" },
   toggleTextActive: { color: "#4f46e5" },
   label: { fontSize: 12, fontWeight: "700", color: "#334155", marginBottom: 6 },
+  req: { color: "#e11d48" },
   labelRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -303,6 +337,24 @@ const styles = StyleSheet.create({
     color: "#0f172a",
     marginBottom: 14,
   },
+  passwordRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f8fafc",
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    borderRadius: 12,
+    marginBottom: 14,
+  },
+  passwordInput: {
+    flex: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    fontSize: 14,
+    color: "#0f172a",
+  },
+  eyeBtn: { paddingHorizontal: 12, paddingVertical: 10 },
+  eyeIcon: { fontSize: 16 },
   submitBtn: {
     backgroundColor: "#4f46e5",
     borderRadius: 14,

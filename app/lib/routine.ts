@@ -13,7 +13,6 @@ export const supabase = createClient(
   process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!,
   { auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true } },
 );
-console.log("SUPABASE ENV:", process.env.EXPO_PUBLIC_SUPABASE_URL, process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.slice(0, 15));
 
 export type ClassItem = {
   day: string;
@@ -134,6 +133,7 @@ export async function scheduleRoutineNotifications(classes: ClassItem[]) {
     const dayIndex = DAYS.indexOf(c.day);
     if (dayIndex < 0) continue;
     const [h, m] = c.start_time.split(":").map(Number);
+    if (Number.isNaN(h) || Number.isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) continue;
 
     await Notifications.scheduleNotificationAsync({
       content: {

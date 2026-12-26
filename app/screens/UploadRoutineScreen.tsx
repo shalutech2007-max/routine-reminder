@@ -66,6 +66,15 @@ export default function UploadRoutineScreen({ onDone }: { onDone?: () => void })
   }
 
   async function confirm() {
+    const timeRegex = /^([01]?\d|2[0-3]):[0-5]\d$/;
+    for (const c of classes) {
+      if (!c.subject.trim()) {
+        return Alert.alert("Missing subject", `Enter a subject for ${c.day}.`);
+      }
+      if (!timeRegex.test(c.start_time.trim())) {
+        return Alert.alert("Invalid time", `Use HH:mm format (e.g. 09:30) for ${c.subject}.`);
+      }
+    }
     try {
       setLoading(true);
       await saveRoutine(semester, classes);
