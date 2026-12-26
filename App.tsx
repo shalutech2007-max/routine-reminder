@@ -1,6 +1,6 @@
 // App.tsx
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Session } from "@supabase/supabase-js";
@@ -52,8 +52,28 @@ export default function App() {
 
   if (!ready) {
     return (
-      <View style={{ flex: 1, justifyContent: "center" }}>
-        <ActivityIndicator size="large" />
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+          backgroundColor: "#f4f6fb",
+          padding: 24,
+        }}
+      >
+        <StatusBar style="dark" />
+        <Image
+          source={require("./assets/logo.jpg")}
+          style={{ width: 110, height: 110, borderRadius: 24, marginBottom: 18 }}
+          resizeMode="contain"
+        />
+        <Text style={{ fontSize: 28, fontWeight: "900", color: "#0f172a", letterSpacing: -0.5 }}>
+          Routine
+        </Text>
+        <Text style={{ fontSize: 14, color: "#64748b", marginTop: 6, marginBottom: 28 }}>
+          Your daily class & reminder hub
+        </Text>
+        <ActivityIndicator size="small" color="#4f46e5" />
       </View>
     );
   }
@@ -61,7 +81,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: "#f4f6fb" }}>
         {!session ? (
           <AuthScreen />
         ) : (
@@ -84,26 +104,41 @@ export default function App() {
             <View
               style={{
                 flexDirection: "row",
-                borderTopWidth: 1,
-                borderColor: "#e5e5e5",
+                marginHorizontal: 16,
+                marginBottom: 12,
+                padding: 6,
+                backgroundColor: "#ffffff",
+                borderRadius: 20,
+                borderWidth: 1,
+                borderColor: "#e2e8f0",
               }}
             >
-              {TABS.map((t) => (
-                <Pressable
-                  key={t.key}
-                  onPress={() => setTab(t.key)}
-                  style={{ flex: 1, padding: 14, alignItems: "center" }}
-                >
-                  <Text
+              {TABS.map((t) => {
+                const active = tab === t.key;
+                return (
+                  <Pressable
+                    key={t.key}
+                    onPress={() => setTab(t.key)}
                     style={{
-                      fontWeight: tab === t.key ? "700" : "400",
-                      color: tab === t.key ? "#2563eb" : "#555",
+                      flex: 1,
+                      paddingVertical: 11,
+                      borderRadius: 15,
+                      alignItems: "center",
+                      backgroundColor: active ? "#4f46e5" : "transparent",
                     }}
                   >
-                    {t.label}
-                  </Text>
-                </Pressable>
-              ))}
+                    <Text
+                      style={{
+                        fontWeight: active ? "800" : "600",
+                        fontSize: 13,
+                        color: active ? "#ffffff" : "#64748b",
+                      }}
+                    >
+                      {t.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
           </View>
         )}

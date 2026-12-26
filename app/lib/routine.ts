@@ -94,10 +94,14 @@ Notifications.setNotificationHandler({
 
 export async function ensureNotificationPermission() {
   if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("classes", {
-      name: "Class reminders",
-      importance: Notifications.AndroidImportance.HIGH,
-    });
+    try {
+      await Notifications.setNotificationChannelAsync("classes", {
+        name: "Class reminders",
+        importance: Notifications.AndroidImportance.HIGH,
+      });
+    } catch (e) {
+      console.warn("setNotificationChannelAsync failed (expected in Expo Go):", e);
+    }
   }
   const { status } = await Notifications.getPermissionsAsync();
   if (status === "granted") return true;
@@ -129,6 +133,7 @@ export async function scheduleRoutineNotifications(classes: ClassItem[]) {
     const dayIndex = DAYS.indexOf(c.day);
     if (dayIndex < 0) continue;
     const [h, m] = c.start_time.split(":").map(Number);
+    if (Number.isNaN(h) || Number.isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) continue;
 
     await Notifications.scheduleNotificationAsync({
       content: {
